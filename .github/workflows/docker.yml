@@ -1,0 +1,29 @@
+name: Docker Image Sync
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'images.txt'
+      - 'sync.sh'
+      - '.github/workflows/docker.yml'
+  schedule:
+    - cron: '0 18 * * *'   # 北京时间次日 02:00
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      SWR_REGISTRY: ${{ vars.SWR_REGISTRY || 'swr.cn-east-3.myhuaweicloud.com' }}
+      SWR_ORG: ${{ vars.SWR_ORG || 'ymjake' }}
+      SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
+      SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
+      SYNC_ARCH: ${{ vars.SYNC_ARCH || 'amd64' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync images
+        run: |
+          sed -i 's/\r$//' sync.sh
+          bash sync.sh
