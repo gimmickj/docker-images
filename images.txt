@@ -3,5 +3,5 @@ library/mysql:26.10.0 mysql
 library/redis:8.12.2 redis
 library/nginx:1.31.11 nginx
 library/rabbitmq:4.4.2-management rabbitmq
-paradedb/paradedb:latest paradedb pg18.6
-mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04 sqlserver 2025-cu11-gdr
+paradedb/paradedb:v0.28.3 paradedb
+mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04 sqlserver
