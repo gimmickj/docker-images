@@ -4,10 +4,10 @@ REG="${SWR_REGISTRY:-swr.cn-east-3.myhuaweicloud.com}"
 ORG="${SWR_ORG:-ymjake}"
 ARCH="${SYNC_ARCH:-amd64}"
 echo "$SWR_PASSWORD" | docker login "$REG" -u "$SWR_USERNAME" --password-stdin
-while read -r src name; do
+while read -r src name dst_tag _; do
   [[ -z "$src" || "$src" == \#* ]] && continue
   name="${name:-${src##*/}}"; name="${name%%:*}"
-  tag="${src##*:}"; tgt="$REG/$ORG/$name:$tag"
+  tag="${dst_tag:-${src##*:}}"; tgt="$REG/$ORG/$name:$tag"
   m=$(docker manifest inspect "$src")
   dig=$(jq -r --arg a "$ARCH" '.manifests[]?|select(.platform.architecture==$a and .platform.os=="linux")|.digest' <<<"$m" | head -1)
   [ -n "$dig" ] || dig="sha256:$(sha256sum <<<"$m" | cut -c1-64)"
