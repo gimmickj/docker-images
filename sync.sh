@@ -8,11 +8,11 @@ while read -r src name; do
   [[ -z "$src" || "$src" == \#* ]] && continue
   name="${name:-${src##*/}}"; name="${name%%:*}"
   tag="${src##*:}"; tgt="$REG/$ORG/$name:$tag"
-  raw=$(docker manifest inspect --verbose "$src")
-  dig=$(jq -sr --arg a "$ARCH" '.[]|select(.Descriptor.platform.architecture==$a)|.Descriptor.digest' <<<"$raw" | head -1)
-  [ -n "$dig" ] || { echo "NO $ARCH for $src"; continue; }
-  short="${dig#sha256:}"; short="${short:0:12}"
-  pin="$tgt-sha$short"
+  m=$(docker manifest inspect "$src")
+  dig=$(jq -r --arg a "$ARCH" '.manifests[]?|select(.platform.architecture==$a and .platform.os=="linux")|.digest' <<<"$m" | head -1)
+  [ -n "$dig" ] || dig="sha256:$(sha256sum <<<"$m" | cut -c1-64)"
+  pin="$tgt-sha${dig#sha256:}"; pin="${pin:0:${#pin}}"
+  pin="${tgt}-sha${dig:7:12}"
   if docker manifest inspect "$pin" >/dev/null 2>&1; then echo "SKIP $tgt"; continue; fi
   docker pull -q --platform="linux/$ARCH" "$src"
   docker tag "$src" "$tgt"; docker tag "$src" "$pin"
