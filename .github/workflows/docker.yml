@@ -3,27 +3,33 @@ name: Docker Image Sync
 on:
   push:
     branches: [main, master]
-    paths:
-      - 'images.txt'
-      - 'sync.sh'
-      - '.github/workflows/docker.yml'
-  schedule:
-    - cron: '0 18 * * *'   # 北京时间次日 02:00
-  workflow_dispatch:
+    paths: [images.txt, .github/workflows/docker.yml]
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     env:
-      SWR_REGISTRY: ${{ vars.SWR_REGISTRY || 'swr.cn-east-3.myhuaweicloud.com' }}
-      SWR_ORG: ${{ vars.SWR_ORG || 'ymjake' }}
-      SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
-      SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
-      SYNC_ARCH: ${{ vars.SYNC_ARCH || 'amd64' }}
+      REG: ${{ vars.SWR_REGISTRY || 'swr.cn-east-3.myhuaweicloud.com' }}
+      ORG: ${{ vars.SWR_ORG || 'ymjake' }}
+      ARCH: ${{ vars.SYNC_ARCH || 'amd64' }}
+      USER: ${{ secrets.SWR_USERNAME }}
+      PASS: ${{ secrets.SWR_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Sync images
+      - name: Sync images.txt
         run: |
-          sed -i 's/\r$//' sync.sh
-          bash sync.sh
+          echo "$PASS" | docker login "$REG" -u "$USER" --password-stdin
+          while read -r src name dst_tag _; do
+            [[ -z "$src" || "$src" == \#* ]] && continue
+            name="${name:-${src##*/}}"; name="${name%%:*}"
+            tag="${dst_tag:-${src##*:}}"; tgt="$REG/$ORG/$name:$tag"
+            m=$(docker manifest inspect "$src")
+            dig=$(jq -r --arg a "$ARCH" '.manifests[]?|select(.platform.architecture==$a and .platform.os=="linux")|.digest' <<<"$m" | head -1)
+            [ -n "$dig" ] || dig="sha256:$(sha256sum <<<"$m" | cut -c1-64)"
+            pin="${tgt}-sha${dig:7:12}"
+            if docker manifest inspect "$pin" >/dev/null 2>&1; then echo "SKIP $tgt"; continue; fi
+            docker pull -q --platform="linux/$ARCH" "$src"
+            docker tag "$src" "$tgt"; docker tag "$src" "$pin"
+            docker push -q "$pin"; docker push -q "$tgt"
+            echo "PUSHED $tgt ($pin)"
+          done < images.txt
