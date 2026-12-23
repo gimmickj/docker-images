@@ -1,18 +1,7 @@
-# 每行: <上游镜像:tag>  <SWR 目标仓库名>
-# 脚本会同步到 swr.cn-east-3.myhuaweicloud.com/ymjake/<name>:<tag>
-# 并自动额外打一个不可变 tag: <tag>-sha<上游 manifest digest 前12位>
-# 改完本文件 push 到 main，GitHub Actions 自动执行；也可等每天定时检查
-
-# 首轮联调：已实测产出 nginx:1.27.5 与不可变 tag nginx:1.27.5-shafafd5f552965
-library/nginx:1.27.5 nginx
-
-# 联调通过后放开以下精确版本
-# library/mysql:9.7.4.1 mysql
-# library/mysql:26.10.0 mysql
-# library/redis:8.12.2 redis
-# library/nginx:1.31.11 nginx
-# library/rabbitmq:4.4.2-management rabbitmq
-
-# 需要追踪滚动版本时可按下面格式追加（会自动补 -sha 不可变 tag 防漂移）
-# library/postgres:18 postgres
-# paradedb/paradedb:latest paradedb
+library/mysql:9.7.4.1 mysql
+library/mysql:26.10.0 mysql
+library/redis:8.12.2 redis
+library/nginx:1.31.11 nginx
+library/rabbitmq:4.4.2-management rabbitmq
+paradedb/paradedb:latest paradedb pg18.6
+mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04 sqlserver 2025-cu11-gdr
