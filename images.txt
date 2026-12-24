@@ -5,3 +5,4 @@ library/nginx:1.31.11 nginx
 library/rabbitmq:4.4.2-management rabbitmq
 paradedb/paradedb:v0.28.3 paradedb
 mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04 sqlserver
+buckitio/buckit:RELEASE.2026-08-08T00-55-02Z buckit
