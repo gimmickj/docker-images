@@ -6,3 +6,5 @@ library/rabbitmq:4.4.2-management rabbitmq
 paradedb/paradedb:v0.28.3 paradedb
 mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04 sqlserver
 ghcr.io/leiysky/goosedb:v0.1.0 goosedb
+manticoresearch/manticore:32.1.3 manticore
+manticoresearch/dashboard:1.2.1 dashboard
