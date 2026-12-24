@@ -6,3 +6,4 @@ library/rabbitmq:4.4.2-management rabbitmq
 paradedb/paradedb:v0.28.3 paradedb
 mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04 sqlserver
 buckitio/buckit:RELEASE.2026-08-08T00-55-02Z buckit
+pgsty/silo:RELEASE.2026-12-16T00-00-00Z silo
